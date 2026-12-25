@@ -6,6 +6,8 @@
   <p><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 </div>
 
+**[Download IsleCue 0.1.0 for Windows 11 x64](https://github.com/inspirejk/IsleCue/releases/download/v0.1.0/IsleCue-0.1.0-Windows-x64.zip)** (12.2 MB) · [Release notes](https://github.com/inspirejk/IsleCue/releases/tag/v0.1.0)
+
 IsleCue keeps everyday controls and system information within reach without taking up a large part of the desktop. It stays as a small island at the edge of the screen, expands when you hover over it, and collapses when the pointer leaves.
 
 Check your peripheral batteries, change a song, start a timer, translate text or view game performance without opening several separate windows. You can move the island to the top, left or right edge of your display and adjust its size to suit your workspace.
@@ -30,8 +32,8 @@ Check your peripheral batteries, change a song, start a timer, translate text or
 - **More room on the desktop.** Controls remain accessible without a permanent, expanded widget or a separate window for each function.
 - **An interface that adapts.** The island can sit horizontally at the top or vertically along a side. Change its scale, opacity and tab order to match your setup.
 - **Designed to avoid unnecessary background work.** The UI is written in native Rust. Static content is not redrawn continuously at the animation frame rate; device, weather and media data use separate update intervals. FPS capture runs only for a recognized foreground game.
-- **Local translation and device monitoring.** Translation runs on your PC using the bundled English/Russian models. The integrated battery library does not need a separate monitoring application or custom kernel driver.
-- **A portable setup.** Extract the complete archive into a folder and run the executable. Preferences are stored locally so you can keep your configuration between updates.
+- **Local translation and device monitoring.** Translation runs on your PC using the English/Russian models downloaded during optional one-time setup. The integrated battery library does not need a separate monitoring application or custom kernel driver.
+- **A portable setup.** Extract the release ZIP into a folder and run the executable. No installer is required. Preferences are stored locally so you can keep your configuration between updates.
 
 Actual system overhead depends on the hardware, enabled features and display refresh rate. IsleCue does not promise a fixed CPU or RAM cost.
 
@@ -41,14 +43,17 @@ IsleCue uses native Windows APIs rather than a browser-based desktop shell. The 
 
 - **Performance:** Intel PresentMon observes Windows ETW graphics events for the active game to derive FPS; Windows system and performance counters supply resource usage. IsleCue does not inject code into the game.
 - **Peripherals:** The embedded BatteryHub library and Windows Bluetooth APIs read supported battery and connection information. Compatibility depends on the device, firmware and connection mode. If a reliable percentage is unavailable, IsleCue shows that rather than inventing a reading.
-- **Translation:** Two bundled, quantized OPUS-MT models run locally through ONNX Runtime. No translation server or online translation service is required. Automatic clipboard translation is optional and disabled on a fresh setup.
+- **Translation:** Two quantized OPUS-MT models run locally through ONNX Runtime after their one-time download. No translation server or online translation service is required. Automatic clipboard translation is optional and disabled on a fresh setup.
 - **Media and weather:** Windows media sessions supply track metadata and supported playback controls; local audio sessions expose volume controls. Weather is retrieved from Open-Meteo over HTTPS and can be disabled in the configuration file.
 
 ## Installation
 
-1. Download the complete Windows x64 ZIP from the project's release files.
-2. Extract it into a permanent folder, keeping <code>PresentMon.exe</code>, the ONNX Runtime DLLs and the <code>models</code> directory beside <code>IsleCue.exe</code>.
-3. Launch <code>IsleCue.exe</code>, then hover over the island to open the main menu. Arrange the tabs and appearance to your liking.
+1. Download [IsleCue-0.1.0-Windows-x64.zip](https://github.com/inspirejk/IsleCue/releases/download/v0.1.0/IsleCue-0.1.0-Windows-x64.zip) from the release assets. GitHub's automatically generated source archives are intended for developers.
+2. Extract the entire ZIP into a permanent folder. Keep the supplied DLLs and `PresentMon.exe` beside `IsleCue.exe`.
+3. Launch `IsleCue.exe`. Hover over the island to open its menu.
+4. **Optional: enable offline translation.** Run `Install-TranslationModels.cmd` once and confirm the download. It retrieves about 235 MB of English/Russian model files from Hugging Face and checks their SHA-256 hashes. After setup, translation runs offline; other features do not require the models. Keep the created `models` folder beside the executable.
+
+The ZIP includes the corresponding source code, license notices, `START-HERE.txt` and `SHA256SUMS.txt`. No Python or separate translation server is needed for regular use.
 
 Version 0.1.0 is distributed without an Authenticode publisher signature. Windows may display a warning or block it depending on the security policy. Verify the source and SHA-256 checksums; do not turn off Windows security features to run it.
 
