@@ -14,7 +14,7 @@ Check your peripheral batteries, change a song, start a timer, translate text or
 
 ## Screenshots
 
-Screenshots of version 0.1.1. Desktop background and weather location removed for privacy.
+Screenshots of version 0.1.1.
 
 ![Compact island with device indicators](docs/screenshots/compact.png)
 
