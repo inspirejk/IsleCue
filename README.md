@@ -8,6 +8,8 @@
 
 **[Download IsleCue 0.1.1 for Windows 11 x64](https://github.com/inspirejk/IsleCue/releases/download/v0.1.1/IsleCue-0.1.1-Windows-x64.zip)** · [Release notes](https://github.com/inspirejk/IsleCue/releases/tag/v0.1.1)
 
+![IsleCue demo](docs/screenshots/IsleCue-demo.gif)
+
 IsleCue keeps everyday controls and system information within reach without taking up a large part of the desktop. It stays as a small island at the edge of the screen, expands when you hover over it, and collapses when the pointer leaves.
 
 Check your peripheral batteries, change a song, start a timer, translate text or view game performance without opening several separate windows. You can move the island to the top, left or right edge of your display and adjust its size to suit your workspace.
