@@ -1,0 +1,18 @@
+# IsleCue 0.1.0. Настройки файла читаются при перезапуске.
+# Дополнительная игра (имя EXE без пути, необязательно).
+game=
+show_in_games=true
+# Погода.
+weather=true
+city=Санкт-Петербург
+latitude=59.9343
+longitude=30.3351
+# Нативный Windows Bluetooth, мониторинг заряда.
+media_bluetooth=true
+vendor_battery=true
+# Имя совместимой мыши (при необходимости).
+atk_mouse_name=ATK A9 Air+
+
+# Необязательная подпись для одного неоднозначного приёмника LAMZU.
+# Пример: lamzu_mouse_name=Atlantis OG V2
+lamzu_mouse_name=

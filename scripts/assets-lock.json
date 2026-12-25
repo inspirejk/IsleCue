@@ -1,0 +1,70 @@
+[
+  {
+    "path": "models/en-ru/config.json",
+    "url": "https://huggingface.co/Xenova/opus-mt-en-ru/resolve/e050376e960175e8ddc5cff85025dc8436cddd68/config.json",
+    "bytes": 1376,
+    "sha256": "db16bf0ea7bac239273214c3b9ab44577884227371a9a25e0191b7baf8d6f167"
+  },
+  {
+    "path": "models/en-ru/tokenizer.json",
+    "url": "https://huggingface.co/Xenova/opus-mt-en-ru/resolve/e050376e960175e8ddc5cff85025dc8436cddd68/tokenizer.json",
+    "bytes": 7205388,
+    "sha256": "981cd3d9fef6bb4dda8082afda716b65deb6717cb3ef35ac0b57002c09dec2bb"
+  },
+  {
+    "path": "models/en-ru/onnx/encoder_model_quantized.onnx",
+    "url": "https://huggingface.co/Xenova/opus-mt-en-ru/resolve/e050376e960175e8ddc5cff85025dc8436cddd68/onnx/encoder_model_quantized.onnx",
+    "bytes": 51628446,
+    "sha256": "97f28d8295d231b7da721ded06fa8c034787df2122cd8f85b904abdc4d15bd53"
+  },
+  {
+    "path": "models/en-ru/onnx/decoder_model_quantized.onnx",
+    "url": "https://huggingface.co/Xenova/opus-mt-en-ru/resolve/e050376e960175e8ddc5cff85025dc8436cddd68/onnx/decoder_model_quantized.onnx",
+    "bytes": 58560874,
+    "sha256": "7e4e602c31130176b086cd4bf31d6d08d44a6a367617e910870e0ea3e5408574"
+  },
+  {
+    "path": "models/ru-en/config.json",
+    "url": "https://huggingface.co/Xenova/opus-mt-ru-en/resolve/afe8c6c738ec81b6d033fd8f44f9678a639a7c67/config.json",
+    "bytes": 1376,
+    "sha256": "60dc7d0906dbe42a1d740cdd7e84ce1534685b81fbe16005a0301adac69086ce"
+  },
+  {
+    "path": "models/ru-en/tokenizer.json",
+    "url": "https://huggingface.co/Xenova/opus-mt-ru-en/resolve/afe8c6c738ec81b6d033fd8f44f9678a639a7c67/tokenizer.json",
+    "bytes": 7205388,
+    "sha256": "981cd3d9fef6bb4dda8082afda716b65deb6717cb3ef35ac0b57002c09dec2bb"
+  },
+  {
+    "path": "models/ru-en/onnx/encoder_model_quantized.onnx",
+    "url": "https://huggingface.co/Xenova/opus-mt-ru-en/resolve/afe8c6c738ec81b6d033fd8f44f9678a639a7c67/onnx/encoder_model_quantized.onnx",
+    "bytes": 51628446,
+    "sha256": "c10df0466540534bb70c4402d539c349b8bfa9968184cad89f51408cf13e7eb7"
+  },
+  {
+    "path": "models/ru-en/onnx/decoder_model_quantized.onnx",
+    "url": "https://huggingface.co/Xenova/opus-mt-ru-en/resolve/afe8c6c738ec81b6d033fd8f44f9678a639a7c67/onnx/decoder_model_quantized.onnx",
+    "bytes": 58560874,
+    "sha256": "d880abf58612013815554ef55c98d0f28b68190b2cb6f65c39d6e834f51dda8c"
+  },
+  {
+    "path": "PresentMon.exe",
+    "bytes": 980320,
+    "sha256": "809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a",
+    "url": "https://github.com/GameTechDev/PresentMon/releases/download/v2.6.1/PresentMon-2.6.1-x64.exe"
+  },
+  {
+    "path": "onnxruntime.dll",
+    "bytes": 12418080,
+    "sha256": "579b636403983254346a5c1d80bd28f1519cd1e284cd204f8d4ff41f8d711559",
+    "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-win-x64-1.22.0.zip",
+    "member": "onnxruntime-win-x64-1.22.0/lib/onnxruntime.dll"
+  },
+  {
+    "path": "onnxruntime_providers_shared.dll",
+    "bytes": 22064,
+    "sha256": "ba00ea1ef846c9b909c7854bc56c51051a20f9773b3e1153dda118d4b85d0b93",
+    "url": "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-win-x64-1.22.0.zip",
+    "member": "onnxruntime-win-x64-1.22.0/lib/onnxruntime_providers_shared.dll"
+  }
+]

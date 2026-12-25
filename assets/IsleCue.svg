@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256" role="img" aria-label="IsleCue">
+  <rect x="12" y="79" width="232" height="98" rx="49" fill="#070809" stroke="#00ed72" stroke-width="5"/>
+  <circle cx="71" cy="128" r="17.5" fill="#00e600"/>
+  <rect x="114" y="109" width="92" height="12" rx="6" fill="#fff"/>
+  <rect x="114" y="134" width="75" height="12" rx="6" fill="#fff"/>
+</svg>

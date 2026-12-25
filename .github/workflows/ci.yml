@@ -1,0 +1,36 @@
+name: Build and audit
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - name: Select Rust and Windows SDK
+        shell: pwsh
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal
+          rustup default 1.100.1
+          $sdk = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin" -Directory |
+            Sort-Object Name -Descending |
+            ForEach-Object { Join-Path $_.FullName "x64\rc.exe" } |
+            Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (!$sdk) { throw "Windows SDK rc.exe was not found" }
+          "RC=$sdk" >> $env:GITHUB_ENV
+      - run: cargo test --locked
+      - run: .\scripts\build-release.ps1
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install 1.100.1 --profile minimal
+      - run: cargo +1.100.1 install cargo-audit --version 0.23.0 --locked
+      - run: cargo audit

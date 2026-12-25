@@ -1,0 +1,64 @@
+[
+  {
+    "pair": "en-ru",
+    "repo": "Xenova/opus-mt-en-ru",
+    "rev": "e050376e960175e8ddc5cff85025dc8436cddd68",
+    "files": [
+      {
+        "path": "config.json",
+        "bytes": 1376,
+        "sha256": null,
+        "git_sha1": "cbee9bc43dcbf54f4fbfa95133cb6337f74ccafc"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 7205388,
+        "sha256": null,
+        "git_sha1": "3b14111caaaf9af454726e1677c64b26339ad521"
+      },
+      {
+        "path": "onnx/encoder_model_quantized.onnx",
+        "bytes": 51628446,
+        "sha256": "97f28d8295d231b7da721ded06fa8c034787df2122cd8f85b904abdc4d15bd53",
+        "git_sha1": null
+      },
+      {
+        "path": "onnx/decoder_model_quantized.onnx",
+        "bytes": 58560874,
+        "sha256": "7e4e602c31130176b086cd4bf31d6d08d44a6a367617e910870e0ea3e5408574",
+        "git_sha1": null
+      }
+    ]
+  },
+  {
+    "pair": "ru-en",
+    "repo": "Xenova/opus-mt-ru-en",
+    "rev": "afe8c6c738ec81b6d033fd8f44f9678a639a7c67",
+    "files": [
+      {
+        "path": "config.json",
+        "bytes": 1376,
+        "sha256": null,
+        "git_sha1": "efe5b5bcfc175072c1b4b60435a2a7d0fcfb5b10"
+      },
+      {
+        "path": "tokenizer.json",
+        "bytes": 7205388,
+        "sha256": null,
+        "git_sha1": "3b14111caaaf9af454726e1677c64b26339ad521"
+      },
+      {
+        "path": "onnx/encoder_model_quantized.onnx",
+        "bytes": 51628446,
+        "sha256": "c10df0466540534bb70c4402d539c349b8bfa9968184cad89f51408cf13e7eb7",
+        "git_sha1": null
+      },
+      {
+        "path": "onnx/decoder_model_quantized.onnx",
+        "bytes": 58560874,
+        "sha256": "d880abf58612013815554ef55c98d0f28b68190b2cb6f65c39d6e834f51dda8c",
+        "git_sha1": null
+      }
+    ]
+  }
+]

@@ -1,0 +1,11 @@
+BatteryHub 1.0.1, GPL-3.0-or-later.
+Upstream: https://github.com/ferloom/Wireless-Device-Battery-Monitor
+Pinned source from commit 64b34d0edbbde8bab4440e606ced49ee2c56f811, incorporated during IsleCue development.
+The complete corresponding source is included at source/vendor/batteryhub.
+The previous adaptation (GUI resource embedding removed in build.rs and --watch JSON streaming CLI) is retained in this source, but the CLI is no longer invoked or shipped as a binary.
+IsleCue links the BatteryHub library and calls poll_devices on a background thread. The combined executable is provided under GPL-3.0-or-later, with the source and lockfile in this archive. No BatteryHub UI, installer, updater, sensor service or kernel driver is started.
+Rebuild on Windows with Rust >= 1.99, from source: cargo build --release --locked.
+
+IsleCue modifications: LAMZU identity naming and cached HID strings; bounded read-only paired-product discovery for 37B0:0001/0003. No mouse configuration, firmware or polling-rate writes. Device identity facts from the manufacturer's public Aurora model catalog https://www.lamzu.net/Config/env-models.json (AppVer 1.0.40, retrieved 2026-12-25) and owner-confirmed pairing protocol behavior described in https://github.com/OpenMouse-Project/mouse-protocol/pull/235. The name/decoder implementation is an IsleCue extension to GPL-3.0 BatteryHub; source in source/vendor/batteryhub/src/drivers/lamzu_identity.rs and lamzu_descriptor.rs. Hardware compatibility of this build remains unverified.
+
+The complete vendored source also carries two PawnIO module assets from upstream BatteryHub. IsleCue does not load its CPU helper or modules. Their upstream LGPL-2.1-or-later notice is in vendor/batteryhub/assets/pawnio/COPYING; corresponding upstream PawnIO.Modules 0.2.12 source is included separately in PawnIO.Modules-0.2.12-source.tar.gz. See the third-party asset README for provenance.

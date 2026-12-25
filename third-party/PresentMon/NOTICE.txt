@@ -1,0 +1,5 @@
+This archive includes the unmodified official PresentMon CLI 2.6.1 (Windows x64).
+https://github.com/GameTechDev/PresentMon/releases/tag/v2.6.1
+Upstream asset: PresentMon-2.6.1-x64.exe; renamed locally to PresentMon.exe.
+SHA-256: 809c339627136cb618b1c702a330045614d90bed42a9a4c74f0d817d8142845a
+Source: https://github.com/GameTechDev/PresentMon/tree/v2.6.1

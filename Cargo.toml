@@ -1,0 +1,25 @@
+[package]
+name="isle-cue"
+version="0.1.0"
+edition="2021"
+license="GPL-3.0-or-later"
+[[bin]]
+name="IsleCue"
+path="src/main.rs"
+
+[profile.release]
+lto=true
+strip=true
+codegen-units=1
+
+[dependencies]
+serde_json = "1.0"
+ort = { version = "=2.0.0-rc.10", default-features = false, features = ["std", "load-dynamic"] }
+tokenizers = { version = "0.21", default-features = false, features = ["fancy-regex"] }
+sha2 = "0.10"
+sha1 = "0.10"
+
+[target.'cfg(windows)'.dependencies]
+batteryhub = { path = "vendor/batteryhub" }
+windows = { version = "0.58.0", features = ["Foundation", "Media_Control", "Storage_Streams", "Win32_System_Com", "Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_UI_Accessibility", "Win32_Graphics_Imaging", "Win32_Graphics_Gdi", "Win32_Foundation", "Win32_System_WinRT", "Foundation_Collections", "UI_Notifications", "UI_Notifications_Management", "ApplicationModel", "Devices_Bluetooth", "Devices_Bluetooth_Advertisement", "Devices_Bluetooth_GenericAttributeProfile", "Devices_Enumeration", "Win32_Devices_Bluetooth"] }
+image = { version = "0.25", default-features = false, features = ["png","jpeg","bmp","webp"] }
