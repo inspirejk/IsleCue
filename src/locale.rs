@@ -105,6 +105,52 @@ fn exact(s: &str) -> Option<&'static str> {
         }
         "Пример: 15 или 0:30" => "Example: 15 or 0:30",
         "Мониторинг системы" => "System monitor",
+        "Открой игру для замера FPS" => "Open a game to measure FPS",
+        "Ожидаю поток PresentMon" => "Waiting for PresentMon data",
+        "PresentMon подключён, жду кадры" => {
+            "PresentMon connected, waiting for frames"
+        }
+        "PresentMon не отдал таблицу FPS" => "PresentMon did not return FPS data",
+        "Таблица есть, но кадров активной игры нет" => {
+            "No frames from the active game"
+        }
+        "PresentMon прислал неизвестный формат FPS" => {
+            "Unknown PresentMon FPS format"
+        }
+        "Не найден PresentMon.exe" => "PresentMon.exe not found",
+        "Windows не дала доступ к замеру FPS" => {
+            "Windows denied access to FPS capture"
+        }
+        "PresentMon не запустился" => "PresentMon failed to start",
+        "PresentMon не прошёл проверку SHA-256" => {
+            "PresentMon failed SHA-256 verification"
+        }
+        "Не удалось проверить модель." => "Could not verify the model.",
+        "Не удалось сохранить проверку." => {
+            "Could not save verification."
+        }
+        "Не найдена библиотека ONNX Runtime рядом с островком." => {
+            "ONNX Runtime library not found next to IsleCue."
+        }
+        "Библиотеки ONNX Runtime не прошли проверку SHA-256." => {
+            "ONNX Runtime libraries failed SHA-256 verification."
+        }
+        "Не удалось загрузить ONNX Runtime. Проверь библиотеки Windows VC++." => {
+            "Failed to load ONNX Runtime. Check Windows VC++ libraries."
+        }
+        "Нет decoder_start_token_id." => "Missing decoder_start_token_id.",
+        "Нет eos_token_id." => "Missing eos_token_id.",
+        "Отменено" => "Cancelled",
+        "Слишком длинное слово или фрагмент; разбей текст." => {
+            "Text segment is too long. Split the text."
+        }
+        "Модель не вернула encoder state." => "Model returned no encoder state.",
+        "Некорректная форма logits." => "Invalid logits shape.",
+        "Пустой результат модели." => "Empty model output.",
+        "Модель не выбрала токен." => "Model returned no token.",
+        "Нет модели языковой пары." => "Language pair model not found.",
+        "Загружаю модель…" => "Loading model…",
+        "Перевожу локально…" => "Translating locally…",
         "ЦП" => "CPU",
         "ГП" => "GPU",
         "ОЗУ" => "RAM",
@@ -223,9 +269,7 @@ fn exact(s: &str) -> Option<&'static str> {
         "Медиасервис Windows недоступен" => {
             "Windows media service unavailable"
         }
-        "Включи музыку в приложении или браузере" => {
-            "Play music in an app or browser"
-        }
+        "Включи музыку в приложении" => "Play music in an app",
         "Яндекс Музыка" => "Yandex Music",
         "Яндекс Браузер" => "Yandex Browser",
         "Медиаплеер Windows" => "Windows Media Player",
@@ -330,12 +374,73 @@ fn exact(s: &str) -> Option<&'static str> {
         _ => return None,
     })
 }
+// Translate only generic system labels; preserve branded models and custom aliases.
+pub fn device_label(name: &str) -> Cow<'_, str> {
+    if !english() {
+        return Cow::Borrowed(name);
+    }
+    Cow::Borrowed(match name {
+        "Ноутбук" => "Laptop",
+        "Мышь" | "Компьютерная мышь" => "Mouse",
+        "Беспроводная мышь" => "Wireless mouse",
+        "HID-совместимая мышь" => "HID-compliant mouse",
+        "Наушники" => "Headphones",
+        "Беспроводные наушники" => "Wireless headphones",
+        "Гарнитура" => "Headset",
+        "Беспроводная гарнитура" => "Wireless headset",
+        "Геймпад" | "Контроллер" => "Controller",
+        "Беспроводной контроллер" => "Wireless Controller",
+        "Беспроводной геймпад" => "Wireless gamepad",
+        "Клавиатура" => "Keyboard",
+        "Беспроводная клавиатура" => "Wireless keyboard",
+        "Устройство Bluetooth" => "Bluetooth device",
+        "Неизвестное устройство" => "Unknown device",
+        _ => name,
+    })
+}
+
+#[cfg(test)]
+#[test]
+fn generic_device_labels_follow_ui_language() {
+    set("en");
+    assert_eq!(device_label("Ноутбук"), "Laptop");
+    assert_eq!(
+        device_label("Беспроводной контроллер"),
+        "Wireless Controller"
+    );
+    assert_eq!(device_label("LAMZU Atlantis"), "LAMZU Atlantis");
+    set("ru");
+    assert_eq!(device_label("Ноутбук"), "Ноутбук");
+}
+
 pub fn tr(s: &str) -> Cow<'_, str> {
     if !english() {
         return Cow::Borrowed(s);
     }
     if let Some(v) = exact(s) {
         return Cow::Borrowed(v);
+    }
+    if let Some(pair) = s
+        .strip_prefix("Не найдена модель ")
+        .and_then(|v| v.strip_suffix(". Запусти Install-TranslationModels.cmd."))
+    {
+        return Cow::Owned(format!(
+            "Model {pair} not found. Run Install-TranslationModels.cmd."
+        ));
+    }
+    if let Some(pair) = s
+        .strip_prefix("Модель ")
+        .and_then(|v| v.strip_suffix(" повреждена. Запусти Install-TranslationModels.cmd."))
+    {
+        return Cow::Owned(format!(
+            "Model {pair} is damaged. Run Install-TranslationModels.cmd."
+        ));
+    }
+    if let Some(pair) = s.strip_prefix("Проверяю модель ") {
+        return Cow::Owned(format!("Verifying model {pair}"));
+    }
+    if let Some(err) = s.strip_prefix("Ошибка локальной модели: ") {
+        return Cow::Owned(format!("Local model error: {err}"));
     }
     // Formatted UI labels only. Prefixes are translated without replacing user-provided content.
     let prefix = [
@@ -406,4 +511,28 @@ mod tests {
         set("ru");
         assert_eq!(tr("Дом"), "Дом");
     }
+}
+
+#[cfg(test)]
+#[test]
+fn fps_and_translation_statuses_are_english() {
+    set("en");
+    assert_eq!(
+        tr("Открой игру для замера FPS"),
+        "Open a game to measure FPS"
+    );
+    assert_eq!(
+        tr("Windows не дала доступ к замеру FPS"),
+        "Windows denied access to FPS capture"
+    );
+    assert_eq!(
+        tr("Не найдена модель en-ru. Запусти Install-TranslationModels.cmd."),
+        "Model en-ru not found. Run Install-TranslationModels.cmd."
+    );
+    assert_eq!(tr("Проверяю модель ru-en…"), "Verifying model ru-en…");
+    set("ru");
+    assert_eq!(
+        tr("Открой игру для замера FPS"),
+        "Открой игру для замера FPS"
+    );
 }

@@ -31,6 +31,7 @@ mod personal;
 mod preferences;
 mod resample;
 mod security;
+mod text_view;
 mod translator;
 #[cfg(windows)]
 mod tray;
@@ -844,6 +845,9 @@ mod win {
         source_lang: String,
         target_lang: String,
         output_scroll: usize,
+        input_scroll: Option<usize>,
+        translation_wheel: [i32; 2],
+        translation_scroll_drag: Option<bool>,
         hotkeys: usize,
     }
     thread_local! {static S:RefCell<Option<State>>=const{RefCell::new(None)};}
@@ -2066,7 +2070,7 @@ mod win {
                 .map(|c| format!("{} active={}", c.exe, c.active))
                 .collect::<Vec<_>>()
                 .join("\n");
-            let data=format!("IsleCue 0.1.0\nSource: {source}\nAudio target: {}\nAudio errors: {}\n{}\n{}\nNative duration={} seek={}\nAudio candidates:\n{choices}\n",a.audio_target,a.audio_debug,a.timeline_debug,a.desktop_debug,a.duration,a.seek);
+            let data=format!("IsleCue 0.1.1\nSource: {source}\nAudio target: {}\nAudio errors: {}\n{}\n{}\nNative duration={} seek={}\nAudio candidates:\n{choices}\n",a.audio_target,a.audio_debug,a.timeline_debug,a.desktop_debug,a.duration,a.seek);
             let path = std::env::current_exe()
                 .ok()
                 .and_then(|p| p.parent().map(|p| p.join("media-diagnostics.txt")))
@@ -2469,7 +2473,7 @@ mod win {
         match s.tab {
             3 if (25..515).contains(&x) && (99..137).contains(&y) => Some(Field::Note),
             3 if (25..250).contains(&x) && (143..177).contains(&y) => Some(Field::Delay),
-            5 if (25..515).contains(&x) && (141..212).contains(&y) => Some(Field::TranslateText),
+            5 if (25..494).contains(&x) && (141..205).contains(&y) => Some(Field::TranslateText),
             12 if (25..375).contains(&x) && (245..279).contains(&y) => Some(Field::GameExe),
             18 if (25..515).contains(&x) && (171..213).contains(&y) => Some(Field::DeviceName),
             _ => None,
@@ -2591,7 +2595,7 @@ mod win {
             Field::Timer => (25, 242, 234, 35, false),
             Field::Note => (25, 99, 490, 38, false),
             Field::Delay => (25, 143, 225, 34, false),
-            Field::TranslateText => (25, 141, 490, 71, true),
+            Field::TranslateText => (25, 141, 490, 64, true),
             Field::GameExe => (25, 245, 350, 34, false),
             Field::DeviceName => (25, 171, 490, 42, false),
         }
@@ -2727,27 +2731,153 @@ mod win {
         }
         GdipDeleteGraphics(g);
     }
-    fn editor_grid(f: Field, scale: f32) -> (usize, usize, i32, i32) {
-        let (x, y, w, h, multi) = field_geom(f);
-        (
-            ((w - 20) as f32 / cell_width(scale)).floor().max(1.) as usize,
-            if multi { 3 } else { 1 },
-            x + 10,
-            if multi { y + 8 } else { y + (h - 18) / 2 },
-        )
+    const OUTPUT_GEOM: (i32, i32, i32, i32) = (25, 212, 490, 65);
+    struct EditorGrid {
+        cols: usize,
+        rows: usize,
+        tx: i32,
+        ty: i32,
+        step: i32,
+        cell: f32,
+        font_scale: f32,
     }
-    fn input_index(s: &State, f: Field, x: i32, y: i32) -> usize {
-        let scale = if s.dock.vertical() {
+    fn text_grid(x: i32, y: i32, w: i32, h: i32, scale: f32, zoom: u16) -> EditorGrid {
+        let ratio = crate::text_view::text_ratio(zoom);
+        let font_scale = scale * ratio;
+        let cell = cell_width(font_scale) * ratio;
+        let step = (18. * ratio).round().max(1.) as i32;
+        let (cols, rows) = crate::text_view::grid(w - 32, h - 10, cell, step);
+        EditorGrid {
+            cols,
+            rows,
+            tx: x + 10,
+            ty: y + 5,
+            step,
+            cell,
+            font_scale,
+        }
+    }
+    fn editor_grid(f: Field, scale: f32, zoom: u16) -> EditorGrid {
+        let (x, y, w, h, multi) = field_geom(f);
+        if multi {
+            return text_grid(x, y, w, h, scale, zoom);
+        }
+        let cell = cell_width(scale);
+        EditorGrid {
+            cols: ((w - 20) as f32 / cell).floor().max(1.) as usize,
+            rows: 1,
+            tx: x + 10,
+            ty: y + (h - 18) / 2,
+            step: 18,
+            cell,
+            font_scale: scale,
+        }
+    }
+    fn body_scale(s: &State) -> f32 {
+        if s.dock.vertical() {
             s.scale * crate::dock::SIDE_BODY_SCALE
         } else {
             s.scale
-        };
-        let (cols, rows, tx, ty) = editor_grid(f, scale);
+        }
+    }
+    fn input_first(s: &State, g: &EditorGrid) -> usize {
+        let e = &s.translate_input;
+        let ls = e.all_lines(g.cols);
+        let first = s.input_scroll.unwrap_or_else(|| {
+            if s.editor == Some(Field::TranslateText) {
+                ls.iter()
+                    .rposition(|l| l.start <= e.cursor())
+                    .unwrap_or(0)
+                    .saturating_sub(g.rows.saturating_sub(1))
+            } else {
+                0
+            }
+        });
+        crate::text_view::clamp_first(first, ls.len(), g.rows)
+    }
+    fn editor_lines(s: &State, f: Field, g: &EditorGrid) -> Vec<personal::VisualLine> {
         let e = editor_ref(s, f);
-        let l = e.visible_lines(cols, rows, f == Field::TranslateText, s.editor == Some(f));
-        let row = ((y - ty).max(0) / 18) as usize;
-        let col = (((x - tx).max(0) as f32 / cell_width(scale)) + 0.5).floor() as usize;
+        if f == Field::TranslateText {
+            return e
+                .all_lines(g.cols)
+                .into_iter()
+                .skip(input_first(s, g))
+                .take(g.rows)
+                .collect();
+        }
+        e.visible_lines(g.cols, g.rows, false, s.editor == Some(f))
+    }
+    fn input_index(s: &State, f: Field, x: i32, y: i32) -> usize {
+        let g = editor_grid(f, body_scale(s), s.zoom);
+        let e = editor_ref(s, f);
+        let l = editor_lines(s, f, &g);
+        let row = ((y - g.ty).max(0) / g.step) as usize;
+        let col = (((x - g.tx).max(0) as f32 / g.cell) + 0.5).floor() as usize;
         e.hit(&l, row, col)
+    }
+    unsafe fn draw_text_scroll(
+        dc: H,
+        scale: f32,
+        y: i32,
+        h: i32,
+        total: usize,
+        rows: usize,
+        first: usize,
+    ) {
+        if let Some((start, length)) = crate::text_view::scrollbar(total, rows, first, h - 12) {
+            let f = |v: i32| (v as f32 * scale).round() as i32;
+            boxc(
+                dc,
+                r(f(503), f(y + 6), f(4).max(1), f(h - 12)),
+                color(53, 55, 58),
+                f(3),
+            );
+            boxc(
+                dc,
+                r(f(503), f(y + 6 + start), f(4).max(1), f(length).max(1)),
+                MUTED,
+                f(3),
+            );
+        }
+    }
+    fn translation_view(s: &State, output: bool) -> (usize, usize, usize, i32, i32) {
+        let scale = body_scale(s);
+        if output {
+            let (x, y, w, h) = OUTPUT_GEOM;
+            let g = text_grid(x, y, w, h, scale, s.zoom);
+            let count = s
+                .trans
+                .lock()
+                .map(|r| crate::text_view::wrapped_lines(&r.output, g.cols).len())
+                .unwrap_or(0);
+            (
+                count,
+                g.rows,
+                crate::text_view::clamp_first(s.output_scroll, count, g.rows),
+                y,
+                h,
+            )
+        } else {
+            let g = editor_grid(Field::TranslateText, scale, s.zoom);
+            let count = s.translate_input.all_lines(g.cols).len();
+            let (_, y, _, h, _) = field_geom(Field::TranslateText);
+            (count, g.rows, input_first(s, &g), y, h)
+        }
+    }
+    fn set_translation_scroll(s: &mut State, output: bool, first: usize) {
+        if output {
+            s.output_scroll = first;
+        } else {
+            s.input_scroll = Some(first);
+        }
+        s.dirty = true;
+    }
+    fn drag_translation_scroll(s: &mut State, output: bool, y: i32) {
+        let (total, rows, _, top, h) = translation_view(s, output);
+        if total > rows {
+            let first = crate::text_view::scroll_at(total, rows, h - 12, y - top - 6);
+            set_translation_scroll(s, output, first);
+        }
     }
     unsafe fn draw_editor(dc: H, s: &State, field: Field, hint: &str) {
         let (x, y, w, h, multi) = field_geom(field);
@@ -2755,21 +2885,21 @@ mod win {
         let zp = |x: i32, y: i32, w: i32, h: i32| r(f(x), f(y), f(w), f(h));
         let active = s.editor == Some(field);
         let e = editor_ref(s, field);
-        let (cols, rows, tx, ty) = editor_grid(field, s.scale);
-        let cell = cell_width(s.scale);
+        let g = editor_grid(field, s.scale, s.zoom);
+        let (tx, ty, cell) = (g.tx, g.ty, g.cell);
         boxc(dc, zp(x, y, w, h), if active { GREEN } else { CARD }, f(14));
         if active {
             boxc(dc, zp(x + 1, y + 1, w - 2, h - 2), color(28, 35, 32), f(13));
         }
-        let lines = e.visible_lines(cols, rows, multi, active);
+        let lines = editor_lines(s, field, &g);
         let selected = if active { e.selected() } else { None };
-        let clip = zp(x + 8, y + 4, w - 16, h - 8);
+        let clip = zp(x + 8, y + 4, w - if multi { 25 } else { 16 }, h - 8);
         if e.text.is_empty() && !active {
             txt(dc, hint, zp(tx, y, w - 20, h), f(14), false, MUTED, false);
             return;
         }
         for (row, line) in lines.iter().enumerate() {
-            let ly = ty + 18 * row as i32;
+            let ly = ty + g.step * row as i32;
             if let Some((a, b)) = selected {
                 let start = a.max(line.start).min(line.end);
                 let end = b.max(line.start).min(line.end);
@@ -2782,7 +2912,7 @@ mod win {
                             tx + (cell * c as f32).round() as i32,
                             ly,
                             (cell * n as f32).round() as i32,
-                            18,
+                            g.step,
                         ),
                         color(55, 101, 82),
                         f(3),
@@ -2794,7 +2924,7 @@ mod win {
                 &e.text[line.start..line.end],
                 tx as f32 * s.scale,
                 ly as f32 * s.scale,
-                s.scale,
+                g.font_scale,
                 clip,
                 cell * s.scale,
             );
@@ -2807,11 +2937,27 @@ mod win {
                 let col = e.text[line.start..e.cursor()].chars().count() as i32;
                 boxc(
                     dc,
-                    zp(tx + (cell * col as f32).round() as i32, ly + 2, 1, 14),
+                    zp(
+                        tx + (cell * col as f32).round() as i32,
+                        ly + 2,
+                        1,
+                        (g.step - 4).max(1),
+                    ),
                     GREEN,
                     f(1),
                 );
             }
+        }
+        if multi {
+            draw_text_scroll(
+                dc,
+                s.scale,
+                y,
+                h,
+                e.all_lines(g.cols).len(),
+                g.rows,
+                input_first(s, &g),
+            );
         }
     }
     fn compact_snapshot(s: &State, a: &crate::native::Stats) -> CompactSnapshot {
@@ -2935,7 +3081,7 @@ mod win {
     fn device_rows(stats: &crate::native::Stats, names: &DeviceNames) -> Vec<(String, String)> {
         device_records(stats)
             .into_iter()
-            .map(|r| (names.display(&r).to_owned(), r.value))
+            .map(|r| (names.display_ui(&r).into_owned(), r.value))
             .collect()
     }
     fn charge_rows(
@@ -2946,7 +3092,7 @@ mod win {
             .gamepads
             .iter()
             .map(gamepad_record)
-            .map(|r| (names.display(&r).to_owned(), r.value, r.via))
+            .map(|r| (names.display_ui(&r).into_owned(), r.value, r.via))
             .collect::<Vec<_>>();
         rows.extend(
             device_rows(stats, names)
@@ -3237,11 +3383,17 @@ mod win {
                         .collect::<Vec<_>>();
                     devices.extend(stats.gamepads.iter().take(4 - devices.len()).map(|g| {
                         let row = gamepad_record(g);
-                        (s.device_names.display(&row).to_owned(), g.value.clone())
+                        (
+                            s.device_names.display_ui(&row).into_owned(),
+                            g.value.clone(),
+                        )
                     }));
                     if let Some(b) = s.battery {
                         if devices.len() < 4 {
-                            devices.push(("Ноутбук".into(), format!("{b}%")));
+                            devices.push((
+                                crate::locale::device_label("Ноутбук").into_owned(),
+                                format!("{b}%"),
+                            ));
                         }
                     }
                     if devices.is_empty() {
@@ -3342,7 +3494,7 @@ mod win {
                     }
                     txt(
                         dc,
-                        "ISLECUE  ·  0.1.0",
+                        "ISLECUE  ·  0.1.1",
                         zp(25, 332, 490, 15),
                         f(10),
                         false,
@@ -3743,41 +3895,43 @@ mod win {
                     );
 
                     let result = s.trans.lock().map(|t| t.clone()).unwrap_or_default();
-                    boxc(dc, zp(25, 219, 490, 57), CARD, f(13));
-                    let start = s
-                        .output_scroll
-                        .min(result.output.chars().count().saturating_sub(1));
-                    let page = result
-                        .output
-                        .chars()
-                        .skip(start)
-                        .take(240)
-                        .collect::<String>();
-                    let output = if result.busy {
-                        if result.status.is_empty() {
-                            "Перевожу…"
-                        } else {
-                            &result.status
-                        }
-                    } else if page.is_empty() {
-                        if result.status.is_empty() {
-                            "Здесь появится перевод"
-                        } else {
-                            &result.status
-                        }
-                    } else {
-                        &page
-                    };
+                    let (x, y, w, h) = OUTPUT_GEOM;
+                    let g = text_grid(x, y, w, h, s.scale, s.zoom);
+                    boxc(dc, zp(x, y, w, h), CARD, f(13));
                     if result.output.is_empty() || result.busy {
+                        let status = if result.status.is_empty() {
+                            if result.busy {
+                                "Перевожу…"
+                            } else {
+                                "Здесь появится перевод"
+                            }
+                        } else {
+                            &result.status
+                        };
                         para(
                             dc,
-                            &crate::locale::tr(output),
-                            zp(37, 225, 466, 44),
+                            &crate::locale::tr(status),
+                            zp(x + 10, y + 5, w - 22, h - 10),
                             f(14),
                             MUTED,
                         );
                     } else {
-                        para(dc, output, zp(37, 225, 466, 44), f(14), WHITE);
+                        let lines = crate::text_view::wrapped_lines(&result.output, g.cols);
+                        let first =
+                            crate::text_view::clamp_first(s.output_scroll, lines.len(), g.rows);
+                        let clip = zp(x + 8, y + 4, w - 25, h - 8);
+                        for (row, line) in lines.iter().skip(first).take(g.rows).enumerate() {
+                            draw_editor_line(
+                                dc,
+                                &result.output[line.start..line.end],
+                                g.tx as f32 * s.scale,
+                                (g.ty + g.step * row as i32) as f32 * s.scale,
+                                g.font_scale,
+                                clip,
+                                g.cell * s.scale,
+                            );
+                        }
+                        draw_text_scroll(dc, s.scale, y, h, lines.len(), g.rows, first);
                     }
                     button(dc, 25, 283, 126, 38, "Из буфера", false);
                     button(dc, 158, 283, 211, 38, "Очистить", false);
@@ -3992,7 +4146,7 @@ mod win {
                             rawtxt(dc, n, zp(38, y + 1, 310, 19), f(13), true, WHITE, false);
                             rawtxt(
                                 dc,
-                                &row.name,
+                                &crate::locale::device_label(&row.name),
                                 zp(38, y + 19, 310, 16),
                                 f(10),
                                 false,
@@ -4000,7 +4154,15 @@ mod win {
                                 false,
                             );
                         } else {
-                            rawtxt(dc, &row.name, zp(38, y, 310, 37), f(13), true, WHITE, false);
+                            rawtxt(
+                                dc,
+                                &crate::locale::device_label(&row.name),
+                                zp(38, y, 310, 37),
+                                f(13),
+                                true,
+                                WHITE,
+                                false,
+                            );
                         }
                         txt(
                             dc,
@@ -5342,6 +5504,7 @@ mod win {
                 s.dirty = true;
             }
             s.text_drag = None;
+            s.translation_scroll_drag = None;
             s.pending_high = None;
             let p = s.previous_focus;
             s.previous_focus = nil();
@@ -5450,6 +5613,9 @@ mod win {
                     return;
                 }
                 let pending = s.pending_high.take();
+                if f == Field::TranslateText {
+                    s.input_scroll = None;
+                }
                 let e = editor_mut(s, f);
                 let before = e.text.clone();
                 match ch {
@@ -5915,6 +6081,8 @@ mod win {
     fn schedule_translation(s: &mut State, immediate: bool) {
         s.worker.invalidate(JobKind::Manual);
         s.output_scroll = 0;
+        s.input_scroll = None;
+        s.translation_wheel = [0; 2];
         s.dirty = true;
         s.manual_due = None;
         if s.translate_input.text.trim().is_empty() {
@@ -5986,6 +6154,8 @@ mod win {
             s.target_lang = last.job.target;
             s.translate_input.set(&last.job.text);
             s.output_scroll = 0;
+            s.input_scroll = None;
+            s.translation_wheel = [0; 2];
             if let Ok(mut r) = s.trans.lock() {
                 *r = ResultView {
                     output: last.output,
@@ -6602,6 +6772,11 @@ mod win {
                     let mut a = a.borrow_mut();
                     let Some(s) = a.as_mut() else { return false };
                     let Some(f) = s.editor else { return false };
+                    if f == Field::TranslateText
+                        && matches!(wp, 0x25 | 0x27 | 0x26 | 0x28 | 0x24 | 0x23 | 0x2e)
+                    {
+                        s.input_scroll = None;
+                    }
                     let e = editor_mut(s, f);
                     let before = e.text.clone();
                     match wp {
@@ -6682,6 +6857,35 @@ mod win {
                     SetCapture(w);
                     return 0;
                 }
+                let text_scroll = S.with(|a| {
+                    let mut a = a.borrow_mut();
+                    let Some(s) = a.as_mut() else { return false };
+                    if s.tab != 5 || !s.exp || !fully_open(s) {
+                        return false;
+                    }
+                    let (x, y) = pointer_lp(s, lp);
+                    if !(494..515).contains(&x) {
+                        return false;
+                    }
+                    let output = if (141..205).contains(&y) {
+                        false
+                    } else if (212..277).contains(&y) {
+                        true
+                    } else {
+                        return false;
+                    };
+                    let (total, rows, _, _, _) = translation_view(s, output);
+                    if total <= rows {
+                        return false;
+                    }
+                    s.translation_scroll_drag = Some(output);
+                    drag_translation_scroll(s, output, y);
+                    true
+                });
+                if text_scroll {
+                    SetCapture(w);
+                    return 0;
+                }
                 let input = S.with(|a| {
                     let a = a.borrow();
                     let s = a.as_ref()?;
@@ -6743,6 +6947,10 @@ mod win {
                                 return;
                             }
                             let (bx, by) = body_pointer_lp(s, lp);
+                            if let Some(output) = s.translation_scroll_drag {
+                                drag_translation_scroll(s, output, by);
+                                return;
+                            }
                             if let Some((_, _, pos)) = s.seek_drag.as_mut() {
                                 let x = bx;
                                 let duration = s.stats.lock().map(|v| v.duration).unwrap_or(0);
@@ -6795,26 +7003,35 @@ mod win {
                                 let delta = wheel_detents(&mut s.wheel_delta[col], wheel);
                                 wheel_step(s, col, delta);
                             }
-                        } else if s.tab == 5 && s.exp {
-                            let (_, y) = pointer_xy(
+                        } else if s.tab == 5 && s.exp && fully_open(s) {
+                            let (x, y) = pointer_xy(
                                 s,
                                 lp as i16 as i32 - q.l,
                                 (lp >> 16) as i16 as i32 - q.t,
                             );
-                            if (219..276).contains(&y) {
-                                let length = s
-                                    .trans
-                                    .lock()
-                                    .map(|v| v.output.chars().count())
-                                    .unwrap_or(0);
-                                if wheel > 0 {
-                                    s.output_scroll = s.output_scroll.saturating_sub(100);
-                                } else if wheel < 0 {
-                                    s.output_scroll =
-                                        (s.output_scroll + 100).min(length.saturating_sub(1));
+                            if (25..515).contains(&x) {
+                                let output = if (141..205).contains(&y) {
+                                    Some(false)
+                                } else if (212..277).contains(&y) {
+                                    Some(true)
+                                } else {
+                                    None
+                                };
+                                if let Some(output) = output {
+                                    let (total, rows, first, _, _) = translation_view(s, output);
+                                    let steps = wheel_detents(
+                                        &mut s.translation_wheel[usize::from(output)],
+                                        wheel,
+                                    );
+                                    if steps != 0 {
+                                        set_translation_scroll(
+                                            s,
+                                            output,
+                                            crate::text_view::scroll(first, steps, total, rows),
+                                        );
+                                    }
                                 }
                             }
-                            s.dirty = true;
                         } else if s.tab == 17 && s.exp {
                             if wheel < 0 {
                                 s.device_scroll = (s.device_scroll + 1)
@@ -6933,6 +7150,9 @@ mod win {
                                 s.seek_drag = None;
                                 s.dirty = true;
                             }
+                            if s.translation_scroll_drag.take().is_some() {
+                                s.dirty = true;
+                            }
                             if s.opacity_drag {
                                 s.opacity_drag = false;
                                 save_transparency(s);
@@ -6984,6 +7204,21 @@ mod win {
                     }
                 });
                 if slider {
+                    ReleaseCapture();
+                    return 0;
+                }
+                let text_scroll = S.with(|a| {
+                    let mut a = a.borrow_mut();
+                    let Some(s) = a.as_mut() else { return false };
+                    if let Some(output) = s.translation_scroll_drag.take() {
+                        let y = body_pointer_lp(s, lp).1;
+                        drag_translation_scroll(s, output, y);
+                        true
+                    } else {
+                        false
+                    }
+                });
+                if text_scroll {
                     ReleaseCapture();
                     return 0;
                 }
@@ -7546,7 +7781,7 @@ mod win {
         let w = CreateWindowExW(
             0x08000000 | 0x00000080 | 0x00000008 | 0x00080000,
             name.as_ptr(),
-            wide("IsleCue 0.1.0").as_ptr(),
+            wide("IsleCue 0.1.1").as_ptr(),
             0x80000000,
             x,
             y,
@@ -7679,6 +7914,9 @@ mod win {
                 "ru".into()
             },
             output_scroll: 0,
+            input_scroll: None,
+            translation_wheel: [0; 2],
+            translation_scroll_drag: None,
             hotkeys: 0,
         };
         for (i, k) in [b'I', b'H', b'L', b'T', b'Q'].iter().enumerate() {

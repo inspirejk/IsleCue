@@ -375,7 +375,7 @@ pub fn start(stats: Arc<Mutex<Stats>>) {
                     a.media_status = if manager.is_none() {
                         "Медиасервис Windows недоступен".into()
                     } else {
-                        "Включи музыку в приложении или браузере".into()
+                        "Включи музыку в приложении".into()
                     };
                 }
                 let _ = rx.recv_timeout(Duration::from_millis(if manager.is_none() {

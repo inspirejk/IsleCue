@@ -1,4 +1,4 @@
-# IsleCue 0.1.0 — периферия
+# IsleCue 0.1.1 — периферия
 
 Мониторинг периферии использует встроенную Rust-библиотеку BatteryHub и нативный Windows Bluetooth. Внешние batteryhub-json.exe и bridge.ps1 не нужны. Список протоколов и лицензия BatteryHub: source/vendor/batteryhub/README.md и LICENSE.
 

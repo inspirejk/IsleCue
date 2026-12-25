@@ -69,6 +69,12 @@ impl DeviceNames {
     pub fn display<'a>(&'a self, row: &'a DeviceReading) -> &'a str {
         self.custom(&row.key).unwrap_or(&row.name)
     }
+    pub fn display_ui<'a>(&'a self, row: &'a DeviceReading) -> std::borrow::Cow<'a, str> {
+        match self.custom(&row.key) {
+            Some(name) => std::borrow::Cow::Borrowed(name),
+            None => crate::locale::device_label(&row.name),
+        }
+    }
     pub fn set(&mut self, key: &str, value: &str) -> bool {
         if !valid_key(key) || (!self.values.contains_key(key) && self.values.len() >= MAX_NAMES) {
             return false;
@@ -257,4 +263,20 @@ mod tests {
         assert_eq!(v[0].value, "85%");
         assert_eq!(v[1].value, "20%");
     }
+}
+
+#[cfg(test)]
+#[test]
+fn custom_names_are_not_translated() {
+    let reading = DeviceReading {
+        key: "bt:test".into(),
+        name: "Мышь".into(),
+        ..Default::default()
+    };
+    let mut names = DeviceNames::default();
+    crate::locale::set("en");
+    assert_eq!(names.display_ui(&reading), "Mouse");
+    assert!(names.set(&reading.key, "Мышь"));
+    assert_eq!(names.display_ui(&reading), "Мышь");
+    crate::locale::set("ru");
 }

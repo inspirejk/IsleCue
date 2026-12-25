@@ -52,7 +52,7 @@ Versions and declared SPDX expressions from the locked Cargo metadata. The list 
 | image | 0.25.10 | MIT OR Apache-2.0 |
 | image-webp | 0.2.5 | MIT OR Apache-2.0 |
 | indexmap | 2.15.0 | Apache-2.0 OR MIT |
-| isle-cue | 0.1.0 | GPL-3.0-or-later |
+| isle-cue | 0.1.1 | GPL-3.0-or-later |
 | itertools | 0.14.0 | MIT OR Apache-2.0 |
 | itoa | 1.0.19 | MIT OR Apache-2.0 |
 | js-sys | 0.3.107 | MIT OR Apache-2.0 |

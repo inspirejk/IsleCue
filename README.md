@@ -2,15 +2,27 @@
   <img src="assets/IsleCue.svg" alt="IsleCue" width="160">
   <h1>IsleCue</h1>
   <p>A compact desktop island for Windows 11.</p>
-  <p>Windows 11 x64 · Rust · GPL-3.0-or-later · v0.1.0</p>
+  <p>Windows 11 x64 · Rust · GPL-3.0-or-later · v0.1.1</p>
   <p><strong>English</strong> | <a href="README.ru.md">Русский</a></p>
 </div>
 
-**[Download IsleCue 0.1.0 for Windows 11 x64](https://github.com/inspirejk/IsleCue/releases/download/v0.1.0/IsleCue-0.1.0-Windows-x64.zip)** (12.2 MB) · [Release notes](https://github.com/inspirejk/IsleCue/releases/tag/v0.1.0)
+**[Download IsleCue 0.1.1 for Windows 11 x64](https://github.com/inspirejk/IsleCue/releases/download/v0.1.1/IsleCue-0.1.1-Windows-x64.zip)** · [Release notes](https://github.com/inspirejk/IsleCue/releases/tag/v0.1.1)
 
 IsleCue keeps everyday controls and system information within reach without taking up a large part of the desktop. It stays as a small island at the edge of the screen, expands when you hover over it, and collapses when the pointer leaves.
 
 Check your peripheral batteries, change a song, start a timer, translate text or view game performance without opening several separate windows. You can move the island to the top, left or right edge of your display and adjust its size to suit your workspace.
+
+## Screenshots
+
+Screenshots of version 0.1.1. Desktop background and weather location removed for privacy.
+
+![Compact island with device indicators](docs/screenshots/compact.png)
+
+![Expanded island with clock, weather and media controls](docs/screenshots/home.png)
+
+![Offline English-to-Russian translation](docs/screenshots/translator.png)
+
+![Island settings](docs/screenshots/settings.png)
 
 ## Features
 
@@ -48,14 +60,14 @@ IsleCue uses native Windows APIs rather than a browser-based desktop shell. The 
 
 ## Installation
 
-1. Download [IsleCue-0.1.0-Windows-x64.zip](https://github.com/inspirejk/IsleCue/releases/download/v0.1.0/IsleCue-0.1.0-Windows-x64.zip) from the release assets. GitHub's automatically generated source archives are intended for developers.
+1. Download [IsleCue-0.1.1-Windows-x64.zip](https://github.com/inspirejk/IsleCue/releases/download/v0.1.1/IsleCue-0.1.1-Windows-x64.zip) from the release assets. GitHub's automatically generated source archives are intended for developers.
 2. Extract the entire ZIP into a permanent folder. Keep the supplied DLLs and `PresentMon.exe` beside `IsleCue.exe`.
 3. Launch `IsleCue.exe`. Hover over the island to open its menu.
 4. **Optional: enable offline translation.** Run `Install-TranslationModels.cmd` once and confirm the download. It retrieves about 235 MB of English/Russian model files from Hugging Face and checks their SHA-256 hashes. After setup, translation runs offline; other features do not require the models. Keep the created `models` folder beside the executable.
 
 The ZIP includes the corresponding source code, license notices, `START-HERE.txt` and `SHA256SUMS.txt`. No Python or separate translation server is needed for regular use.
 
-Version 0.1.0 is distributed without an Authenticode publisher signature. Windows may display a warning or block it depending on the security policy. Verify the source and SHA-256 checksums; do not turn off Windows security features to run it.
+Version 0.1.1 is distributed without an Authenticode publisher signature. Windows may display a warning or block it depending on the security policy. Verify the source and SHA-256 checksums; do not turn off Windows security features to run it.
 
 FPS capture uses an elevated Windows process, so IsleCue requests administrator permission. Enable autostart only from a protected installation directory. The Microsoft Visual C++ x64 Redistributable may be required by ONNX Runtime.
 

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.1
+
+- Localized generic device names, FPS status and model setup messages; branded model names and custom aliases stay unchanged.
+
+- Adaptive translator text view: more visible rows and columns at larger island sizes.
+- Independent input/output scrolling by visual lines, preserving paragraph breaks and reaching the last page.
+- Scrollbars for both translation fields; removed outdated browser playback hint.
+
 ## 0.1.0
 
 First public version of IsleCue for Windows 11 x64.

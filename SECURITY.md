@@ -1,6 +1,6 @@
 # Security
 
-IsleCue 0.1.0 is the first distribution version. It is unsigned and has not been independently audited or certified for Windows.
+IsleCue 0.1.1 is a maintenance release. It is unsigned and has not been independently audited or certified for Windows.
 
 ## Security boundaries
 

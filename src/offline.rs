@@ -136,7 +136,7 @@ pub fn prepare(
     let dir = root.join(&model.pair);
     if !model.files.iter().all(|f| expected(&dir.join(&f.path), f)) {
         return Err(format!(
-            "Не найдена модель {}. Распакуй весь архив.",
+            "Не найдена модель {}. Запусти Install-TranslationModels.cmd.",
             model.pair
         ));
     }
@@ -152,7 +152,7 @@ pub fn prepare(
     for f in &model.files {
         if !verify(&dir.join(&f.path), f)? {
             return Err(format!(
-                "Модель {} повреждена. Распакуй архив заново.",
+                "Модель {} повреждена. Запусти Install-TranslationModels.cmd.",
                 model.pair
             ));
         }
